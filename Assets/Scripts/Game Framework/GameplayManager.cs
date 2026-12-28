@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameplayManager : MonoBehaviour
@@ -11,6 +13,7 @@ public class GameplayManager : MonoBehaviour
     public int playerLife;
     public int playerJumps;
     public float runTime;
+    public Dictionary<Cutscene.CutsceneID, bool> cutscenesPlayed =  new();
 
     public SaveFile.Data lastSave;
 
@@ -55,6 +58,33 @@ public class GameplayManager : MonoBehaviour
     {
         playerJumps++;
     }
+
+    public void SetPlayedCutscene (Cutscene.CutsceneID cutsceneID)
+    {
+        int index = (int)cutsceneID;
+
+        if (index <= 0)
+            return;
+
+        if (!cutscenesPlayed.ContainsKey(cutsceneID))
+            cutscenesPlayed.Add(cutsceneID, false);
+
+        cutscenesPlayed[cutsceneID] = true;
+    }
+
+    public bool GetPlayedCutscene (Cutscene.CutsceneID cutsceneID)
+    {
+        int index = (int)cutsceneID;
+
+        if (index <= 0)
+            return false;
+
+        if (!cutscenesPlayed.ContainsKey(cutsceneID))
+            return false;
+
+        return cutscenesPlayed[cutsceneID];
+    }
+
     public void GameOver ()
     {
         SceneTransitioner.LoadScene(GameDefinitions.SCENE_GAMEOVER, GameDefinitions.PickColor(0), 1, 1, 1);
@@ -84,9 +114,21 @@ public class GameplayManager : MonoBehaviour
     {
         SceneTransitioner.LoadScene(GameDefinitions.SCENE_TITLESCREEN, 1, 1, 1);
     }
+
     public void SaveGame (string savePoint, int saveFile)
-    {
-        SaveFile.Data d = new SaveFile.Data(savePoint, playerJumps, playerLife, playerCurrency);
+    {     
+        Cutscene.CutsceneID[] cutscenes =
+            (Cutscene.CutsceneID[])Enum.GetValues(typeof(Cutscene.CutsceneID));
+
+        bool[] cutscenesPlayedData = new bool[cutscenes.Length];
+        for (int i = 0; i < cutscenes.Length; i++)
+        {
+            Cutscene.CutsceneID c = cutscenes[i];
+            cutscenesPlayedData[i] = 
+                cutscenesPlayed.ContainsKey(c) ? cutscenesPlayed[c] : false;
+        }
+
+        SaveFile.Data d = new SaveFile.Data(savePoint, playerJumps, playerLife, playerCurrency, cutscenesPlayedData);
         SaveFile.Save(d, saveFile);
     }
     public SaveFile.Data LoadGame (int saveFile)
@@ -104,6 +146,15 @@ public class GameplayManager : MonoBehaviour
         playerLife = d.life;
         playerCurrency = d.lums;
 
+        Cutscene.CutsceneID[] cutscenes = 
+            (Cutscene.CutsceneID[])Enum.GetValues(typeof(Cutscene.CutsceneID));
+
+        for (int i = 0; i < cutscenes.Length; i++)
+        {
+            Cutscene.CutsceneID c = cutscenes[i];
+            cutscenesPlayed.Add(c, d.cutscenesPlayed[i]);
+        }
+
         return d;
     }
     public SaveFile.Data NewGame ()
@@ -114,6 +165,10 @@ public class GameplayManager : MonoBehaviour
         d.savePoint = "Null";
         d.jumps = 0;
         d.lums = 0;
+
+        Cutscene.CutsceneID[] cutscenes =
+            (Cutscene.CutsceneID[])Enum.GetValues(typeof(Cutscene.CutsceneID));
+        d.cutscenesPlayed = new bool[cutscenes.Length];
 
         return d;
     }

@@ -3,6 +3,14 @@ using UnityEngine;
 
 public class Cutscene : MonoBehaviour, ITrigger
 {
+    public enum CutsceneID
+    {
+        None,
+        NewGame,
+        OpenTower
+    }
+
+    public CutsceneID cutsceneID;
     public bool playerInControl;
 
     public bool Playing => cutscenePlayer != null;
@@ -16,10 +24,10 @@ public class Cutscene : MonoBehaviour, ITrigger
 
     public void Trigger ()
     {
-        TriggerCutscene();
+        Play();
     }
 
-    public void TriggerCutscene () 
+    public void Play () 
     {
         if (cutscenePlayer == null)
             cutscenePlayer = StartCoroutine(CutscenePlayer());
@@ -37,6 +45,8 @@ public class Cutscene : MonoBehaviour, ITrigger
 
         if (!playerInControl)
             Player.Instance.PlayerInControl.Set(true, "Cutscene");
+
+        GameplayManager.Instance?.SetPlayedCutscene(cutsceneID);
 
         OnCutsceneEnd?.Invoke();
 
