@@ -132,6 +132,13 @@ public class UIDialogueBox : MonoBehaviour, IInteractable
         }
     }
 
+    public bool CanInteract()
+    {
+        if (Writing)
+            return false;
+
+        return true;
+    }
     public void Interact()
     {
         if (Writing)

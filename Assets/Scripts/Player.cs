@@ -135,6 +135,10 @@ public class Player : MonoBehaviour, IDynamicObject
         {
             var interactionIndex = availableInteractions.Count - 1;
             var interaction = availableInteractions.Last();
+
+            if (!interaction.CanInteract())
+                return;
+
             interaction.Interact();
 
             if (interaction.Consumable)

@@ -11,6 +11,7 @@ public class InteractionObject : MonoBehaviour, IInteractable
 
     protected bool showingMarker;
 
+    public virtual bool CanInteract() => true;
     public virtual void Interact()
     {
         
