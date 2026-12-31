@@ -5205,8 +5205,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoadSceneTrigger
   sceneName: SceneIsland
-  trigger: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
+  trigger: {fileID: 1561053694}
+  color: {r: 0.9339623, g: 0.3039783, b: 0.3039783, a: 0.47058824}
 --- !u!65 &1561053694
 BoxCollider:
   m_ObjectHideFlags: 0

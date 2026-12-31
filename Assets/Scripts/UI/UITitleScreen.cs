@@ -25,9 +25,11 @@ public class UITitleScreen : MonoBehaviour
     public void Continue ()
     {
         GameplayManager.Instance.LoadGame(0);
+        SceneTransitioner.LoadScene("SceneBasement");
     }
     public void NewGame ()
     {
         GameplayManager.Instance.NewGame();
+        SceneTransitioner.LoadScene("SceneBasement");
     }
 }

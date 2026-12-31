@@ -4,7 +4,6 @@ Shader "Aftersun/Vertex Color Water Shore"
     {
         _OverrideColor ("Override Color", Color) = (0,0,0,0)
         _Waves ("_Waves", Vector) = (0,0,0,0)
-        _BlendPoint ("Blend Point", Float) = 10
     }
     SubShader
     {
@@ -28,6 +27,7 @@ Shader "Aftersun/Vertex Color Water Shore"
             {
                 float4 vertex : POSITION;
                 float4 col : COLOR;
+                float2 uv : TEXCOORD0;
             };
 
             struct v2f
@@ -35,12 +35,11 @@ Shader "Aftersun/Vertex Color Water Shore"
                 float4 col : COLOR;
                 UNITY_FOG_COORDS(1)
                 float4 vertex : SV_POSITION;
-                float4 vertexLocal : TEX0;
+                float2 uv : TEXCOORD0;
             };
 
             float4 _OverrideColor;
             float4 _Waves;
-            float _BlendPoint;
 
             // 4x4 Bayer matrix normalized to 0-1
             static const float4x4 bayerMatrix = float4x4(
@@ -70,7 +69,7 @@ Shader "Aftersun/Vertex Color Water Shore"
             {
                 v2f o;
 
-                o.vertexLocal = v.vertex;
+                o.uv = v.uv;
                 v.vertex.x += windVertexDisplacement(v, 8);
                 o.vertex = UnityObjectToClipPos(v.vertex);
                 
@@ -88,7 +87,7 @@ Shader "Aftersun/Vertex Color Water Shore"
                 uint2 pixel = uint2(screenPos) % 4;
                 float threshold = bayerMatrix[pixel.x][pixel.y];
 
-                clip((i.vertexLocal.x + _BlendPoint) - threshold);
+                clip(smoothstep(0.1, 0.7, i.uv.y) - threshold);
 
                 // sample the texture
                 fixed4 col = (1,1,1,1);

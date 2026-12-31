@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using static Cutscene;
 
 [System.Serializable]
 public static class SaveFile
@@ -34,7 +36,13 @@ public static class SaveFile
             this.lums = lums;
             this.cutscenesPlayed = cutscenesPlayed;
         }
-        public Data() { }
+        public Data() 
+        {
+            Cutscene.CutsceneID[] cutscenes =
+            (Cutscene.CutsceneID[])Enum.GetValues(typeof(Cutscene.CutsceneID));
+
+            cutscenesPlayed = new bool[cutscenes.Length];
+        }
         public bool IsEmpty ()
         {
             return savePoint.Length == 0;
